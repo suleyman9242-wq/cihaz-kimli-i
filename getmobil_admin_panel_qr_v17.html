@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getmobil Cihaz Admin Paneli</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--line:#e5e7eb;--text:#111827;--muted:#6b7280;--green:#22c55e;--dark:#0f172a;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+.top{background:var(--dark);color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--green)}
+.top small{opacity:.75}
+.wrap{max-width:1250px;margin:24px auto;padding:0 16px}
+.panel{background:var(--card);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.08);padding:18px;margin-bottom:18px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.search{flex:1;min-width:240px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:700;cursor:pointer;background:var(--green);color:white}
+.btn.gray{background:#eef2f7;color:#111}.btn.red{background:var(--red)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:#475467;background:#f9fafb;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+.stokta{background:#dcfce7;color:#166534}.rezerve{background:#fef3c7;color:#92400e}.satildi{background:#fee2e2;color:#991b1b}
+.rowbtn{border:0;background:#eef2f7;border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.field label{display:block;font-size:12px;color:#667085;font-weight:700;margin:0 0 6px}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:white}
+.parts{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fbfcff}
+.parts h3{margin:0 0 12px;font-size:16px}
+.partgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.partgrid label{background:white;border:1px solid #eef2f7;padding:10px;border-radius:10px;font-size:14px}
+.partgrid input{width:auto;margin-right:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal.show{display:flex}.modalbox{background:white;border-radius:18px;max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:20px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{margin:0}
+.close{border:0;background:#f3f4f6;border-radius:10px;font-size:22px;width:42px;height:42px;cursor:pointer}
+.previewWrap{display:grid;grid-template-columns:1fr 360px;gap:18px}
+.phone{background:#111827;border-radius:34px;padding:12px;min-height:660px}
+.screen{min-height:100%;background:#fff;border-radius:25px;padding:24px;text-align:center;position:relative;overflow:hidden}
+.getmobil{font-size:28px;font-weight:900;letter-spacing:-1px;margin-top:4px}
+.getmobil span{color:var(--green)}
+.brand{font-size:18px;font-weight:900;margin-top:38px;letter-spacing:.5px}
+.model{font-size:27px;font-weight:900;margin-top:4px;line-height:1.1}
+.deviceMeta{display:none}
+.memory{font-size:21px;font-weight:900}
+.color{font-size:17px;color:#667085;margin-top:6px;font-weight:700}
+.specs{margin-top:28px;text-align:left}
+.specrow{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eef2f7;font-size:16px}
+.specrow b{font-weight:900}
+.changed{margin-top:14px;text-align:left;background:#f8fafc;border-radius:14px;padding:10px}
+.changed .title{font-size:11px;color:#667085;font-weight:800;margin-bottom:5px}
+.changed ul{margin:0;padding-left:16px;font-weight:700;font-size:12px;line-height:1.35}
+.changed .none{font-weight:800;color:#111;font-size:12px}
+.priceArea{margin-top:18px;border-top:1px solid #eef2f7;padding-top:14px;text-align:center}
+.priceLabel{color:#9ca3af;font-size:11px;font-weight:bold;letter-spacing:1px}
+.price{font-size:28px;font-weight:900;margin-top:4px}
+.paybox{background:var(--green);color:white;border-radius:14px;padding:11px;margin-top:9px;font-size:17px;font-weight:900}
+.note{color:#667085;font-size:13px;margin-top:10px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.previewWrap{grid-template-columns:1fr}.phone{max-width:390px;margin:auto}.partgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.top{display:block}.actions{display:block}.actions>*{width:100%;margin-bottom:8px}th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5){display:none}.partgrid{grid-template-columns:1fr}}
+
+/* v8: sabit telefon ekranı, logo, fiyat-alan çakışma düzeltmesi */
+.phone{min-height:660px!important;height:660px!important}
+.screen{height:100%!important;min-height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.getmobil{margin-top:0!important;margin-bottom:16px!important}
+.brand{margin-top:8px!important}
+.model{margin-top:3px!important}
+.deviceMeta{display:none!important}
+.specs{margin-top:22px!important;text-align:left!important;flex:0 0 auto!important}
+.specrow{padding:10px 0!important;font-size:16px!important}
+.changed{margin-top:12px!important;text-align:left!important;background:#f8fafc!important;border-radius:14px!important;padding:10px!important;flex:0 0 auto!important;max-height:78px!important;overflow:hidden!important}
+.changed .title{font-size:11px!important;color:#667085!important;font-weight:800!important;margin-bottom:5px!important}
+.changed ul{margin:0!important;padding-left:16px!important;font-weight:700!important;font-size:12px!important;line-height:1.32!important}
+.changed .none{font-weight:800!important;color:#111!important;font-size:12px!important}
+.priceArea{margin-top:auto!important;position:static!important;left:auto!important;right:auto!important;bottom:auto!important;border-top:1px solid #eef2f7!important;padding-top:13px!important;text-align:center!important;flex:0 0 auto!important}
+.priceLabel{font-size:11px!important}
+.price{font-size:28px!important}
+.paybox{font-size:17px!important;padding:11px!important}
+
+
+/* v9 final: değişen parçalar 2x2, fiyat sabit */
+.phone{height:660px!important;min-height:660px!important}
+.screen{height:100%!important;min-height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:22px!important}
+.getmobil{margin:0 0 12px!important;flex:0 0 auto!important}
+.getmobil img{max-width:160px!important;height:auto!important}
+.brand{margin-top:5px!important;flex:0 0 auto!important}
+.model{margin-top:2px!important;flex:0 0 auto!important}
+.specs{margin-top:18px!important;flex:0 0 auto!important}
+.specrow{padding:8px 0!important;font-size:15px!important}
+.changed{margin-top:10px!important;background:#f8fafc!important;border-radius:12px!important;padding:9px!important;flex:0 0 auto!important;height:92px!important;max-height:92px!important;overflow:hidden!important}
+.changed .title{font-size:10px!important;color:#667085!important;font-weight:800!important;margin-bottom:6px!important}
+.changed .partsGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 12px!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important}
+.changed .more{font-size:10px!important;font-weight:800!important;color:#667085!important;margin-top:4px!important}
+.changed .none{font-weight:800!important;color:#111!important;font-size:12px!important}
+.priceArea{margin-top:auto!important;position:static!important;left:auto!important;right:auto!important;bottom:auto!important;border-top:1px solid #eef2f7!important;padding-top:10px!important;text-align:center!important;flex:0 0 auto!important}
+.priceLabel{font-size:10px!important}
+.price{font-size:26px!important;line-height:1.05!important}
+.paybox{font-size:15px!important;padding:10px!important;margin-top:8px!important}
+
+
+/* v10 QR tanımlama */
+.qrBtn{border:0;background:#0f172a;color:#fff;border-radius:9px;padding:8px 10px;cursor:pointer;font-weight:bold}
+.qrModal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.qrModal.show{display:flex}
+.qrBox{background:#fff;border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.25)}
+.qrBox h2{margin:0 0 8px}
+.qrBox small{color:#667085}
+#qrImg{width:320px;height:320px;margin:18px auto;display:block;border:1px solid #eee;border-radius:12px;padding:10px;background:#fff}
+.qrUrl{font-size:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:10px;word-break:break-all;text-align:left}
+
+
+/* v12: fiyat ve taksit alanı sabit */
+.screen{padding-bottom:150px!important;position:relative!important}
+.priceArea{
+  position:absolute!important;
+  left:22px!important;
+  right:22px!important;
+  bottom:22px!important;
+  margin-top:0!important;
+  background:#fff!important;
+}
+.changed{
+  max-height:72px!important;
+  height:72px!important;
+}
+
+
+/* v14: hatasız arka plan tema sistemi */
+.screen{background:#fff!important}
+.screen.theme-taksit{
+  background-color:#f7fff8!important;
+  background-image:
+    repeating-linear-gradient(-24deg,
+      rgba(34,197,94,.10) 0px,
+      rgba(34,197,94,.10) 70px,
+      transparent 70px,
+      transparent 140px
+    )!important;
+}
+.screen.theme-taksit .patternText{
+  display:block!important;
+}
+.patternText{
+  display:none;
+  position:absolute;
+  left:-90px;
+  right:-90px;
+  top:150px;
+  transform:rotate(-24deg);
+  color:rgba(34,197,94,.16);
+  font-size:22px;
+  font-weight:900;
+  line-height:2.2;
+  pointer-events:none;
+  z-index:0;
+  text-align:center;
+}
+.screen > *:not(.patternText){
+  position:relative;
+  z-index:1;
+}
+
+
+/* v16 responsive teşhir ekranı */
+.phone{height:660px!important;min-height:660px!important}
+.screen{height:100%!important;min-height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:clamp(14px,3vw,22px)!important;padding-bottom:140px!important;position:relative!important}
+.specrow{padding:clamp(6px,1.4vh,10px) 0!important;font-size:clamp(12px,2.2vw,16px)!important}
+.changed{height:86px!important;max-height:86px!important;overflow:hidden!important}
+.partsGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 12px!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important}
+.more{font-size:11px!important;font-weight:800!important;color:#667085!important;margin-top:4px!important}
+.priceArea{position:absolute!important;left:22px!important;right:22px!important;bottom:20px!important;margin-top:0!important;background:#fff!important}
+.price{font-size:clamp(22px,5vw,28px)!important}
+.paybox{font-size:clamp(14px,3.6vw,17px)!important}
+.displayPhone{position:relative!important}
+.displayPhone .partsGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.5vh 3vw!important;font-size:clamp(12px,3vw,20px)!important}
+.displayPhone .more{font-size:clamp(11px,2.6vw,17px)!important}
+
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="logo">get<span>mobil</span></div><small>Cihaz teşhir admin paneli</small></div>
+  <div><b id="count">0</b> cihaz</div>
+</div>
+
+<div class="wrap">
+  <div class="panel">
+    <div class="actions">
+      <input class="search" id="search" placeholder="Seri no, model veya marka ara..." oninput="render()">
+      <div>
+        <button class="btn" onclick="newDevice()">+ Yeni Cihaz</button>
+        <button class="btn gray" onclick="exportData()">Yedek Al</button>
+        <button class="btn gray" onclick="resetDemo()">Demo Verileri</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>Seri No</th><th>Model</th><th>Pil</th><th>Peşin Fiyat</th><th>Aylık Ödeme</th><th>Durum</th><th>QR</th><th>İşlem</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalbox">
+    <div class="modalhead">
+      <h2 id="formTitle">Cihaz Düzenle</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+    <div class="previewWrap">
+      <div>
+        <div class="grid">
+          <div class="field"><label>Seri No</label><input id="seri" placeholder="IPH-001"></div>
+          <div class="field"><label>Marka</label><input id="marka" placeholder="Apple"></div>
+          <div class="field"><label>Model</label><input id="model" placeholder="iPhone 13"></div>
+          <div class="field"><label>Hafıza</label><input id="hafiza" placeholder="128 GB"></div>
+          <div class="field"><label>Renk</label><input id="renk" placeholder="Siyah"></div>
+          <div class="field"><label>Pil Gösterimi</label><select id="pilTipi"><option>Yüzde</option><option>Durum</option></select></div>
+          <div class="field"><label>Pil Değeri</label><input id="pil" placeholder="%89 veya Çok İyi"></div>
+          <div class="field"><label>Garanti</label><input id="garanti" placeholder="12 Ay"></div>
+          <div class="field"><label>Peşin Fiyat</label><input id="fiyat" placeholder="24.999"></div>
+          <div class="field"><label>Aylık Ödeme</label><input id="aylik" placeholder="4.166"></div>
+          <div class="field"><label>Taksit Sayısı</label><input id="taksit" placeholder="6"></div>
+          <div class="field"><label>Durum</label><select id="durum"><option>Stokta</option><option>Rezerve</option><option>Satıldı</option></select></div>
+
+          <div class="field"><label>Arka Plan Teması</label><select id="tema"><option>Düz Beyaz</option><option>6 Taksit Deseni</option></select></div>
+
+        </div>
+
+        <div class="parts">
+          <h3>Değişen Parçalar</h3>
+          <div class="partgrid">
+            <label><input type="checkbox" class="part" value="Ön Cam">Ön Cam</label>
+            <label><input type="checkbox" class="part" value="Ekran">Ekran</label>
+            <label><input type="checkbox" class="part" value="Batarya">Batarya</label>
+            <label><input type="checkbox" class="part" value="Arka Kapak">Arka Kapak</label>
+            <label><input type="checkbox" class="part" value="Kamera">Kamera</label>
+            <label><input type="checkbox" class="part" value="Şarj Soketi">Şarj Soketi</label>
+            <label><input type="checkbox" class="part" value="Hoparlör">Hoparlör</label>
+            <label><input type="checkbox" class="part" value="Mikrofon">Mikrofon</label>
+            <label><input type="checkbox" class="part" value="Kasa">Kasa</label>
+          </div>
+        </div>
+
+        <button class="btn" onclick="saveDevice()">Kaydet</button>
+        <button class="btn red" onclick="deleteCurrent()" id="deleteBtn">Sil</button>
+        <p class="note">Bu admin panel demosudur. Kamera ikonu kaldırıldı.</p>
+      </div>
+
+      <div class="phone">
+        <div class="screen">
+          <div class="patternText">PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT<br>PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT<br>PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT</div>
+          <div class="getmobil"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAMAAAD4oy1kAAAABGdBTUEAALGPC/xhBQAAAAFzUkdCAK7OHOkAAARwaVRYdFhNTDpjb20uYWRvYmUueG1wAAAAAAA8P3hwYWNrZXQgYmVnaW49J++7vycgaWQ9J1c1TTBNcENlaGlIenJlU3pOVGN6a2M5ZCc/Pgo8eDp4bXBtZXRhIHhtbG5zOng9J2Fkb2JlOm5zOm1ldGEvJz4KPHJkZjpSREYgeG1sbnM6cmRmPSdodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjJz4KCiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0nJwogIHhtbG5zOkF0dHJpYj0naHR0cDovL25zLmF0dHJpYnV0aW9uLmNvbS9hZHMvMS4wLyc+CiAgPEF0dHJpYjpBZHM+CiAgIDxyZGY6U2VxPgogICAgPHJkZjpsaSByZGY6cGFyc2VUeXBlPSdSZXNvdXJjZSc+CiAgICAgPEF0dHJpYjpDcmVhdGVkPjIwMjMtMDgtMDI8L0F0dHJpYjpDcmVhdGVkPgogICAgIDxBdHRyaWI6RXh0SWQ+OTMwNjE1ZTAtYTJmMS00YzgwLWEyYjQtMDMyNjZjNDlkZjIwPC9BdHRyaWI6RXh0SWQ+CiAgICAgPEF0dHJpYjpGYklkPjUyNTI2NTkxNDE3OTU4MDwvQXR0cmliOkZiSWQ+CiAgICAgPEF0dHJpYjpUb3VjaFR5cGU+MjwvQXR0cmliOlRvdWNoVHlwZT4KICAgIDwvcmRmOmxpPgogICA8L3JkZjpTZXE+CiAgPC9BdHRyaWI6QWRzPgogPC9yZGY6RGVzY3JpcHRpb24+CgogPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9JycKICB4bWxuczpkYz0naHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8nPgogIDxkYzp0aXRsZT4KICAgPHJkZjpBbHQ+CiAgICA8cmRmOmxpIHhtbDpsYW5nPSd4LWRlZmF1bHQnPmdldG1vYmlsIC0gMjwvcmRmOmxpPgogICA8L3JkZjpBbHQ+CiAgPC9kYzp0aXRsZT4KIDwvcmRmOkRlc2NyaXB0aW9uPgoKIDxyZGY6RGVzY3JpcHRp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CCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIICAAAogIIACCAigAAICKICAAAogIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAKICCAAggIoAACAiiAgAAKICCAAggIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggAIICKAAAgIogIAACiAggAIICCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAiiAgAAKICCAAggIoAACAiiAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIMA3A3gbAHTF5XXoYg/gT61dASCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIAMDXbV0BIIAAAggggAACCCCAAAIIIIAAAggggABtCeAdiuDUfXmED2IAAAAASUVORK5CYII=" style="width:170px;height:auto;display:block;margin:0 auto;"></div>
+
+          <div class="brand" id="pvMarka">APPLE</div>
+          <div class="model" id="pvModel">iPhone 15 Pro Max</div>
+
+          <div class="specs">
+            <div class="specrow"><span>Hafıza</span><b id="pvHafiza">256 GB</b></div>
+            <div class="specrow"><span>Renk</span><b id="pvRenk">Titanyum</b></div>
+            <div class="specrow"><span id="pvPilLabel">Pil Durumu</span><b id="pvPil">Çok İyi</b></div>
+            <div class="specrow"><span>Garanti</span><b id="pvGaranti">12 Ay</b></div>
+            <div class="specrow"><span>Durum</span><b id="pvDurum">Stokta</b></div>
+            <div class="specrow"><span>Seri No</span><b id="pvSeriNo">IPH-001</b></div>
+          </div>
+
+          <div class="changed">
+            <div class="title">DEĞİŞEN PARÇALAR</div>
+            <div id="pvParts"><span class="none">Yok</span></div>
+          </div>
+
+          <div class="priceArea">
+            <div class="priceLabel">PEŞİN FİYATINA 6 TAKSİT</div>
+            <div class="price" id="pvFiyat">72.000 ₺</div>
+            <div class="paybox"><span id="pvAylik">12.000 ₺</span> x <span id="pvTaksit">6</span> AY</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="qrModal" id="qrModal">
+  <div class="qrBox">
+    <h2 id="qrTitle">Cihaz QR</h2>
+    <small>Bu karekodu teşhir telefonuyla okut. Telefon bu cihaz ekranını açar.</small>
+    <img id="qrImg" alt="QR Kod">
+    <div class="qrUrl" id="qrUrl"></div>
+    <p>
+      <button class="btn gray" onclick="copyQrUrl()">Linki Kopyala</button>
+      <button class="btn red" onclick="closeQr()">Kapat</button>
+    </p>
+  </div>
+</div>
+
+<script>
+let devices = JSON.parse(localStorage.getItem("devices_getmobil_v1") || "[]");
+let editIndex = -1;
+const sample=[
+{seri:"IPH-001",marka:"Apple",model:"iPhone 13",hafiza:"128 GB",renk:"Siyah",pilTipi:"Yüzde",pil:"%89",garanti:"12 Ay",fiyat:"24.999 ₺",aylik:"4.166 ₺",taksit:"6",durum:"Stokta",tema:"Düz Beyaz",parts:["Ön Cam"]},
+{seri:"IPH-002",marka:"Apple",model:"iPhone 15 Pro Max",hafiza:"256 GB",renk:"Titanyum",pilTipi:"Durum",pil:"Çok İyi",garanti:"12 Ay",fiyat:"72.000 ₺",aylik:"12.000 ₺",taksit:"6",durum:"Stokta",tema:"Düz Beyaz",parts:["Ön Cam","Batarya"]},
+{seri:"SAM-001",marka:"Samsung",model:"Galaxy S24 Ultra",hafiza:"256 GB",renk:"Gri",pilTipi:"Durum",pil:"Çok İyi",garanti:"12 Ay",fiyat:"44.999 ₺",aylik:"7.500 ₺",taksit:"6",durum:"Rezerve",tema:"6 Taksit Deseni",parts:[]}
+];
+if(devices.length===0){devices=sample; persist();}
+function persist(){localStorage.setItem("devices_getmobil_v1", JSON.stringify(devices));}
+
+function formatTL(v){
+  if(v===undefined || v===null) return "0 ₺";
+  let s = String(v).trim();
+  if(!s) return "0 ₺";
+  s = s.replace(/₺/g,"").replace(/TL/gi,"").replace(/tl/gi,"").trim();
+  let digits = s.replace(/[^\d]/g,"");
+  if(!digits) return "0 ₺";
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g,".") + " ₺";
+}
+
+function cls(d){return d==="Satıldı"?"satildi":d==="Rezerve"?"rezerve":"stokta";}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const rows=devices.map((d,i)=>({d,i})).filter(x=>{
+  const s=(x.d.seri+" "+x.d.marka+" "+x.d.model).toLowerCase(); return s.includes(q);
+ });
+ document.getElementById("count").textContent=devices.length;
+ document.getElementById("tbody").innerHTML=rows.map(({d,i})=>`
+ <tr>
+ <td><b>${d.seri}</b></td>
+ <td>${d.marka} ${d.model} ${d.hafiza}</td>
+ <td>${d.pil}</td>
+ <td><b>${formatTL(d.fiyat)}</b></td>
+ <td>${formatTL(d.aylik)} x ${d.taksit}</td>
+ <td><span class="badge ${cls(d.durum)}">${d.durum}</span></td>
+ <td><button class="qrBtn" onclick="showQr(${i})">▦ QR</button></td>
+ <td><button class="rowbtn" onclick="editDevice(${i})">✏️ Düzenle</button></td>
+ </tr>`).join("") || `<tr><td colspan="7">Cihaz bulunamadı.</td></tr>`;
+}
+
+function partsPreview(parts){
+ if(!parts || !parts.length) return '<span class="none">Yok</span>';
+ const shown = parts.slice(0,4);
+ let out = '<div class="partsGrid">' + shown.map(p=>`<div>• ${p}</div>`).join('') + '</div>';
+ if(parts.length > 4) out += `<div class="more">+${parts.length-4} parça daha</div>`;
+ return out;
+}
+
+
+function b64EncodeUnicode(str){
+ return btoa(unescape(encodeURIComponent(str)));
+}
+function makeDeviceUrl(d){
+ const data = b64EncodeUnicode(JSON.stringify(d));
+ return "https://suleyman9242-wq.github.io/cihaz-kimlik-i/getmobil_admin_panel_qr_v17.html" + "?ekran=1&data=" + encodeURIComponent(data);
+}
+function showQr(i){
+ const d = devices[i];
+ const url = makeDeviceUrl(d);
+ qrTitle.textContent = d.seri + " - " + d.model;
+ qrUrl.textContent = url;
+ qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=" + encodeURIComponent(url);
+ qrModal.classList.add("show");
+}
+function closeQr(){ qrModal.classList.remove("show"); }
+function copyQrUrl(){
+ navigator.clipboard && navigator.clipboard.writeText(qrUrl.textContent);
+ alert("Link kopyalandı");
+}
+
+function selectedParts(){return Array.from(document.querySelectorAll(".part:checked")).map(x=>x.value);}
+function setParts(parts){document.querySelectorAll(".part").forEach(x=>x.checked=(parts||[]).includes(x.value));}
+function values(){return ["seri","marka","model","hafiza","renk","pilTipi","pil","garanti","fiyat","aylik","taksit","durum","tema"].reduce((o,k)=>(o[k]=document.getElementById(k).value,o),{parts:selectedParts()});}
+function fill(d){["seri","marka","model","hafiza","renk","pilTipi","pil","garanti","fiyat","aylik","taksit","durum","tema"].forEach(k=>document.getElementById(k).value=d[k]||"");setParts(d.parts||[]);updatePreview();}
+function updatePreview(){
+ const d=values();
+ pvMarka.textContent=(d.marka||"MARKA").toUpperCase();
+ pvModel.textContent=d.model||"Model";
+ pvHafiza.textContent=d.hafiza||"Hafıza";
+ pvRenk.textContent=d.renk||"Renk";
+ pvPilLabel.textContent = d.pilTipi==="Durum" ? "Pil Durumu" : "Pil Sağlığı";
+ pvPil.textContent=d.pil||"-";
+ pvGaranti.textContent=d.garanti||"-";
+ pvDurum.textContent=d.durum||"-";
+ pvSeriNo.textContent=d.seri||"-";
+ const scr=document.querySelector('.screen');
+ if(scr){scr.classList.toggle('theme-taksit', d.tema==='6 Taksit Deseni');}
+ pvFiyat.textContent=formatTL(d.fiyat);
+ pvAylik.textContent=formatTL(d.aylik);
+ pvTaksit.textContent=d.taksit||"0";
+ pvParts.innerHTML = partsPreview(d.parts);
+}
+document.addEventListener("input",e=>{if(e.target.closest(".modalbox")) updatePreview()});
+document.addEventListener("change",e=>{if(e.target.closest(".modalbox")) updatePreview()});
+function newDevice(){editIndex=-1; formTitle.textContent="Yeni Cihaz Ekle"; deleteBtn.style.display="none"; fill({seri:"",marka:"",model:"",hafiza:"",renk:"",pilTipi:"Yüzde",pil:"",garanti:"12 Ay",fiyat:"",aylik:"",taksit:"6",durum:"Stokta",tema:"Düz Beyaz",parts:[]}); modal.classList.add("show");}
+function editDevice(i){editIndex=i; formTitle.textContent="Cihaz Düzenle"; deleteBtn.style.display="inline-block"; fill(devices[i]); modal.classList.add("show");}
+function closeModal(){modal.classList.remove("show");}
+function saveDevice(){
+ const d=values();
+ if(!d.seri || !d.model || !d.fiyat){alert("Seri No, Model ve Fiyat zorunlu.");return;}
+ if(editIndex>=0) devices[editIndex]=d; else devices.push(d);
+ persist(); render(); closeModal();
+}
+function deleteCurrent(){ if(editIndex>=0 && confirm("Bu cihaz silinsin mi?")){devices.splice(editIndex,1); persist(); render(); closeModal();}}
+function resetDemo(){ if(confirm("Demo verileri geri yüklensin mi?")){devices=sample; persist(); render();}}
+function exportData(){
+ const data=JSON.stringify(devices,null,2);
+ const blob=new Blob([data],{type:"application/json"});
+ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="cihaz_yedek.json"; a.click();
+}
+
+function b64DecodeUnicode(str){
+ return decodeURIComponent(escape(atob(str)));
+}
+function showDisplayOnly(){
+ const params = new URLSearchParams(location.search);
+ if(params.get("ekran") !== "1") return false;
+ try{
+   const d = JSON.parse(b64DecodeUnicode(params.get("data") || ""));
+   document.body.innerHTML = `
+   <style>
+   body{margin:0;background:#111827;font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+   .displayPhone{width:100vw;height:100vh;background:white;padding:5vh 6vw;box-sizing:border-box;display:flex;flex-direction:column;text-align:center}
+   .displayLogo img{width:42vw;max-width:230px;height:auto}
+   .displayBrand{font-size:clamp(18px,5vw,34px);font-weight:900;margin-top:4vh}
+   .displayModel{font-size:clamp(24px,7vw,48px);font-weight:900;margin-top:1vh}
+   .rows{margin-top:4vh;text-align:left;border-top:1px solid #eef2f7}
+   .row{display:flex;justify-content:space-between;border-bottom:1px solid #eef2f7;padding:1.35vh 0;font-size:clamp(15px,3.7vw,26px)}
+   .row b{font-weight:900}
+   .changedBox{margin-top:1.6vh;background:#f8fafc;border-radius:18px;padding:1.6vh;text-align:left;height:10vh;overflow:hidden}
+   .changedTitle{font-size:clamp(11px,3vw,18px);font-weight:900;color:#667085;margin-bottom:1vh}
+   .partsGrid{display:grid;grid-template-columns:1fr 1fr;gap:.7vh 3vw;font-size:clamp(12px,3.4vw,22px);font-weight:800}
+   .more{font-size:clamp(11px,3vw,18px);font-weight:900;color:#667085;margin-top:.7vh}
+   .priceArea{margin-top:auto;border-top:1px solid #eef2f7;padding-top:2vh}
+   .priceLabel{font-size:clamp(10px,3vw,16px);color:#9ca3af;font-weight:900;letter-spacing:1px}
+   .price{font-size:clamp(34px,10vw,70px);font-weight:900;margin-top:.5vh}
+   .pay{background:#22c55e;color:white;border-radius:18px;padding:1.8vh;margin-top:1.5vh;font-size:clamp(20px,6vw,38px);font-weight:900}
+   
+/* v12: fiyat ve taksit alanı sabit */
+.screen{padding-bottom:150px!important;position:relative!important}
+.priceArea{
+  position:absolute!important;
+  left:22px!important;
+  right:22px!important;
+  bottom:22px!important;
+  margin-top:0!important;
+  background:#fff!important;
+}
+.changed{
+  max-height:72px!important;
+  height:72px!important;
+}
+
+
+/* v14: hatasız arka plan tema sistemi */
+.screen{background:#fff!important}
+.screen.theme-taksit{
+  background-color:#f7fff8!important;
+  background-image:
+    repeating-linear-gradient(-24deg,
+      rgba(34,197,94,.10) 0px,
+      rgba(34,197,94,.10) 70px,
+      transparent 70px,
+      transparent 140px
+    )!important;
+}
+.screen.theme-taksit .patternText{
+  display:block!important;
+}
+.patternText{
+  display:none;
+  position:absolute;
+  left:-90px;
+  right:-90px;
+  top:150px;
+  transform:rotate(-24deg);
+  color:rgba(34,197,94,.16);
+  font-size:22px;
+  font-weight:900;
+  line-height:2.2;
+  pointer-events:none;
+  z-index:0;
+  text-align:center;
+}
+.screen > *:not(.patternText){
+  position:relative;
+  z-index:1;
+}
+
+.displayTaksit{background-color:#f7fff8;background-image:repeating-linear-gradient(-24deg,rgba(34,197,94,.10) 0px,rgba(34,197,94,.10) 70px,transparent 70px,transparent 140px)}.displayPattern{display:none;position:absolute;left:-90px;right:-90px;top:18vh;transform:rotate(-24deg);color:rgba(34,197,94,.16);font-size:clamp(18px,5vw,40px);font-weight:900;line-height:2.4;pointer-events:none;text-align:center}.displayTaksit .displayPattern{display:block}.displayPhone>*:not(.displayPattern){position:relative;z-index:1}
+/* v16 responsive teşhir ekranı */
+.phone{height:660px!important;min-height:660px!important}
+.screen{height:100%!important;min-height:100%!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:clamp(14px,3vw,22px)!important;padding-bottom:140px!important;position:relative!important}
+.specrow{padding:clamp(6px,1.4vh,10px) 0!important;font-size:clamp(12px,2.2vw,16px)!important}
+.changed{height:86px!important;max-height:86px!important;overflow:hidden!important}
+.partsGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 12px!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important}
+.more{font-size:11px!important;font-weight:800!important;color:#667085!important;margin-top:4px!important}
+.priceArea{position:absolute!important;left:22px!important;right:22px!important;bottom:20px!important;margin-top:0!important;background:#fff!important}
+.price{font-size:clamp(22px,5vw,28px)!important}
+.paybox{font-size:clamp(14px,3.6vw,17px)!important}
+.displayPhone{position:relative!important}
+.displayPhone .partsGrid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:.5vh 3vw!important;font-size:clamp(12px,3vw,20px)!important}
+.displayPhone .more{font-size:clamp(11px,2.6vw,17px)!important}
+
+</style>
+   <div class="displayPhone ${d.tema==='6 Taksit Deseni'?'displayTaksit':''}"><div class="displayPattern">PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT<br>PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT<br>PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT &nbsp;&nbsp; PEŞİN FİYATINA 6 TAKSİTINA 6 TAKSİT</div>
+     <div class="displayLogo">${document.querySelector('.getmobil')?.innerHTML || '<b>getmobil</b>'}</div>
+     <div class="displayBrand">${(d.marka||'').toUpperCase()}</div>
+     <div class="displayModel">${d.model||''}</div>
+     <div class="rows">
+       <div class="row"><span>Hafıza</span><b>${d.hafiza||'-'}</b></div>
+       <div class="row"><span>Renk</span><b>${d.renk||'-'}</b></div>
+       <div class="row"><span>${d.pilTipi==='Durum'?'Pil Durumu':'Pil Sağlığı'}</span><b>${d.pil||'-'}</b></div>
+       <div class="row"><span>Garanti</span><b>${d.garanti||'-'}</b></div>
+       <div class="row"><span>Durum</span><b>${d.durum||'-'}</b></div>
+       <div class="row"><span>Seri No</span><b>${d.seri||'-'}</b></div>
+     </div>
+     <div class="changedBox"><div class="changedTitle">DEĞİŞEN PARÇALAR</div>${partsPreview(d.parts||[])}</div>
+     <div class="priceArea">
+       <div class="priceLabel">PEŞİN FİYATINA 6 TAKSİT</div>
+       <div class="price">${formatTL(d.fiyat)}</div>
+       <div class="pay">${formatTL(d.aylik)} x ${d.taksit||0} AY</div>
+     </div>
+   </div>`;
+   return true;
+ }catch(e){return false;}
+}
+if(showDisplayOnly()){ throw new Error("display-only"); }
+
+render();
+</script>
+</body>
+</html>
